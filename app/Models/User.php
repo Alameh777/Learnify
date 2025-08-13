@@ -32,3 +32,4 @@ class user extends Authenticatable
         return $this->belongsToMany(Course::class, 'course_student', 'user_id', 'course_id');
     }
 }
+
