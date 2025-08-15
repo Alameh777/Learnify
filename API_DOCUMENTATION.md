@@ -26,9 +26,35 @@
 }
 ```
 
+- **Response:**
+```json
+{
+  "message": "Login successful",
+  "user": {
+    "id": 1,
+    "name": "John Doe",
+    "username": "student_abc123",
+    "role": "Student"
+  },
+  "token": "<sanctum_token>",
+  "token_type": "Bearer"
+}
+```
+
 ### Logout
 - **POST** `/auth/logout`
 - **Headers:** `Authorization: Bearer {token}`
+
+### Update Password (Authenticated)
+- **POST** `/auth/update-password`
+- **Headers:** `Authorization: Bearer {token}`
+- **Body:**
+```json
+{
+  "current_password": "oldpassword",
+  "new_password": "newpassword"
+}
+```
 
 ## Dashboard
 
@@ -285,4 +311,4 @@
 2. Admin routes require the user to have "Admin" role
 3. File uploads for sessions support: mp4, avi, mov, pdf, doc, docx (max 10MB)
 4. Passwords are automatically generated for new students
-5. JWT token implementation is placeholder - implement with tymon/jwt-auth package
+5. Authentication uses Laravel Sanctum personal access tokens. Include `Authorization: Bearer {token}` for protected routes.
