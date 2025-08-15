@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\user;
+use App\Models\User;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -31,7 +32,7 @@ class AuthController extends Controller
         $password = Str::random(10);
 
         // Create user account
-        $user = user::create([
+        $user = User::create([
             'Name' => $request->name,
             'Username' => $username,
             'password' => Hash::make($password),
@@ -74,7 +75,7 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user = user::where('Username', $request->username)->first();
+        $user = User::where('Username', $request->username)->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Invalid credentials'], 401);
@@ -118,13 +119,17 @@ class AuthController extends Controller
             return response()->json(['errors' => $validator->errors()], 422);
         }
 
-        $user = auth()->user();
+        $user = Auth::user();
+
+        if (!$user) {
+            return response()->json(['message' => 'User not authenticated'], 401);
+        }
 
         if (!Hash::check($request->current_password, $user->password)) {
             return response()->json(['message' => 'Current password is incorrect'], 401);
         }
 
-        $user->update([
+        User::where('id', $user->id)->update([
             'password' => Hash::make($request->new_password),
         ]);
 

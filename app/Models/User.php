@@ -7,7 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
-class user extends Authenticatable
+class User extends Authenticatable
 {
     use HasFactory;
 
@@ -16,6 +16,10 @@ class user extends Authenticatable
         'Username',
         'password',
         'Role',
+    ];
+
+    protected $casts = [
+        'password' => 'hashed',
     ];
 
     protected $hidden = [
