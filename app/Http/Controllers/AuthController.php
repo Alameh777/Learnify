@@ -81,8 +81,8 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        // Generate JWT token (you'll need to implement JWT package)
-        $token = $this->generateJWTToken($user);
+        // Issue Sanctum token
+        $token = $user->createToken('api')->plainTextToken;
 
         return response()->json([
             'message' => 'Login successful',
@@ -93,6 +93,7 @@ class AuthController extends Controller
                 'role' => $user->Role,
             ],
             'token' => $token,
+            'token_type' => 'Bearer',
         ]);
     }
 
@@ -101,7 +102,10 @@ class AuthController extends Controller
      */
     public function logout(Request $request)
     {
-        // Invalidate JWT token (implement based on your JWT package)
+        $user = $request->user();
+        if ($user && $user->currentAccessToken()) {
+            $user->currentAccessToken()->delete();
+        }
         return response()->json(['message' => 'Logged out successfully']);
     }
 
@@ -136,13 +140,5 @@ class AuthController extends Controller
         return response()->json(['message' => 'Password updated successfully']);
     }
 
-    /**
-     * Generate JWT token (placeholder - implement with JWT package)
-     */
-    private function generateJWTToken($user)
-    {
-        // This is a placeholder. You'll need to implement JWT token generation
-        // using a package like tymon/jwt-auth or similar
-        return 'jwt_token_placeholder_' . $user->id;
-    }
+    
 }
